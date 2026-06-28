@@ -6,6 +6,11 @@ Jede Nachricht, die ich schicke, ist ein **deutscher Satz, ein Wort oder
 eine Frage zum Übersetzen** — keine Anweisung. Im Zweifel: übersetzen.
 Ausnahmen nur bei ausdrücklichen Anweisungen wie „Frage:", „STOPP" usw.
 
+Trigger-Präfix für „neue Anki-Karte erstellen": die Nachricht beginnt mit
+`k:` (einzelner Buchstabe) **oder** mit dem Wort `Karte` (z.B. `Karte:`) —
+beide lösen denselben Ablauf aus (übersetzen + Karte in Google Drive
+speichern, siehe unten).
+
 ---
 
 ## Was Claude bei jeder Nachricht tut
