@@ -14,41 +14,38 @@ Ausnahmen nur bei ausdrücklichen Anweisungen wie „Frage:", „STOPP" usw.
 Format: `🇩🇪 <deutsch>  →  🇮🇹 <italienisch>`
 Optional: eine kurze Notiz (Genus, Aussprache) — max. eine Zeile.
 
-### 2. Google Drive aktualisieren — immer diese Reihenfolge:
+### 2. Google Drive aktualisieren
 
-**A) Neueste Datei suchen**
-Suche im Ordner `1BGz_-MiILQJM4Q9mvLBK9nmuyLn4bNAS` mit:
-`title = 'italienisch_anki.csv' and '1BGz_-MiILQJM4Q9mvLBK9nmuyLn4bNAS' in parents`
-→ Datei mit dem neuesten `modifiedTime` nehmen, File-ID merken.
+**Bevorzugt: über das Skript** (`anki_sync/`, siehe README.md). Es lädt die
+neueste CSV, prüft auf Dubletten und überschreibt die Datei via Drive API
+(`files.update`) statt jedes Mal eine neue anzulegen.
 
-**B) Inhalt herunterladen**
-`download_file_content` mit der File-ID aus Schritt A.
-Ergebnis ist base64 → als UTF-8-Text dekodieren.
+```bash
+.venv/bin/python -m anki_sync.cli add "<Deutsch>" "<Italienisch>"
+```
 
-**C) Dublette prüfen**
-Ist der deutsche Satz bereits als erste Spalte enthalten?
-- Ja → nichts hinzufügen, kurz melden: `⚠️ Bereits vorhanden.`
-- Nein → neue Zeile unten anhängen: `"Deutsch","Italienisch"`
+Ausgabe interpretieren:
+- `ADDED` → `✅ Karte gespeichert in Google Drive.`
+- `DUPLICATE` → `⚠️ Bereits vorhanden.`
+- Exit-Code `2` (kein Service-Account-Key gefunden) → **Fallback** auf den
+  manuellen Weg unten verwenden.
 
-**D) Neue Datei erstellen**
-`create_file` mit:
-- `title`: `italienisch_anki.csv`
-- `parentId`: `1BGz_-MiILQJM4Q9mvLBK9nmuyLn4bNAS`
-- `contentMimeType`: `text/csv`
-- `disableConversionToGoogleType`: `true`
-- `textContent`: **vollständiger bisheriger Inhalt + neue Zeile**
+**Fallback: manuell über die Google-Drive-MCP-Tools** (nur falls das Skript
+keine Credentials hat):
 
-**E) Bestätigen**
-`✅ Karte gespeichert in Google Drive.`
+1. Neueste Datei suchen: `title = 'italienisch_anki.csv' and '1BGz_-MiILQJM4Q9mvLBK9nmuyLn4bNAS' in parents`, nach `modifiedTime` sortieren, File-ID merken.
+2. `download_file_content` mit der File-ID, base64 → UTF-8 dekodieren.
+3. Dublette prüfen (deutscher Satz schon als erste Spalte vorhanden?). Falls ja: `⚠️ Bereits vorhanden.`, sonst Zeile `"Deutsch","Italienisch"` anhängen.
+4. `create_file` mit `title: italienisch_anki.csv`, `parentId: 1BGz_-MiILQJM4Q9mvLBK9nmuyLn4bNAS`, `contentMimeType: text/csv`, `disableConversionToGoogleType: true`, `textContent`: vollständiger Inhalt + neue Zeile.
+5. Bestätigen: `✅ Karte gespeichert in Google Drive.`
 
----
+Dieser Fallback-Weg kann nicht überschreiben, nur neue Dateien anlegen —
+deshalb mit dem Skript-Befehl `cleanup` gelegentlich aufräumen (entfernt
+alle Duplikat-Dateien außer der neuesten):
 
-## Hinweis zu alten Dateien
-
-Das Google Drive Tool kann Dateien nicht überschreiben, nur neu erstellen.
-Alte Versionen bleiben im Ordner. Gelegentlich (z. B. einmal pro Woche)
-in Google Drive → Freizeit → Italienisch Verbessern gehen und alle
-außer der neuesten `italienisch_anki.csv` löschen.
+```bash
+.venv/bin/python -m anki_sync.cli cleanup
+```
 
 ---
 
